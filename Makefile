@@ -1,4 +1,4 @@
-.PHONY: git-submodule, qmk-clean, qmk-init, qmk-compile, qmk-flash, qmk-init-all, qmk-compile-all, vial-qmk-clean, vial-qmk-init, vial-qmk-compile, vial-qmk-flash, vial-qmk-init-all, vial-qmk-compile-all, update-all
+.PHONY: git-submodule, qmk-clean, qmk-init, qmk-compile, qmk-flash, qmk-init-all, qmk-compile-all, vial-qmk-clean, vial-qmk-init, vial-qmk-compile, vial-qmk-flash, vial-qmk-init-all, vial-qmk-compile-all, docker-vial-compile, update-all
 
 KB := crkbd
 KR := rev1
@@ -82,6 +82,13 @@ vial-qmk-compile:
 		src=src/vial-kb/vial-qmk/.build/tmp_${FILE}.$$ext; \
 		if [ -f $$src ]; then cp $$src keyboards/${KB}/vial-kb/vial-qmk/.build/${FILE}.$$ext; echo "Copied ${FILE}.$$ext"; fi; \
 	done
+
+# Build a Vial keymap inside the QMK CLI Docker image. No host `qmk` is
+# needed: the script materializes the keymaps inside the mounted tree, because
+# vial-qmk-init links them with an absolute path that dangles in the container.
+# Example: kb=crkbd kr=rev4_1/standard km=vial make docker-vial-compile
+docker-vial-compile:
+	kb=$(kb) kr=$(kr) km=$(km) IMAGE="$(IMAGE)" ./docker-build.sh
 
 vial-qmk-flash:
 	$(eval KB := ${kb})
